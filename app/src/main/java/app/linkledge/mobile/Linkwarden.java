@@ -110,6 +110,13 @@ final class Linkwarden {
             throw new IOException("The server did not confirm the save. Check your bookmarks before retrying.");
     }
 
+    static long delete(Account account, long id) throws Exception {
+        JSONObject result = request(account.server, account.token, "DELETE", "links/" + id, null);
+        long deletedId = result.getJSONObject("response").getLong("id");
+        if (deletedId != id) throw new IOException("Unexpected bookmark ID in delete response.");
+        return deletedId;
+    }
+
     static void revoke(Account account) throws Exception {
         request(account.server, account.token, "DELETE", "session", null);
     }

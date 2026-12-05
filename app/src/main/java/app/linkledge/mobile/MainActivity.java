@@ -41,6 +41,7 @@ public final class MainActivity extends Activity {
     private TextView status;
     private ListView list;
     private BaseAdapter adapter;
+    private AlertDialog bookmarkDialog;
     private View menuAnchor;
     private Long next;
     private long seenChanges;
@@ -96,9 +97,10 @@ public final class MainActivity extends Activity {
         out.putString("username", page == Page.LOGIN && !tokenLogin ? val(usernameField) : username);
     }
 
-    @Override public void onDestroy() { super.onDestroy(); io.shutdown(); }
+    @Override public void onDestroy() { dismissBookmarkDialog(); super.onDestroy(); io.shutdown(); }
 
     private void begin(Page p) {
+        dismissBookmarkDialog();
         page = p; generation++; sending = false; loading = false;
         ui.start();
     }
@@ -237,7 +239,7 @@ public final class MainActivity extends Activity {
         };
         bookmarks.clear(); ids.clear(); cursors.clear(); next = null; initialLoadFailed = false;
         list.setAdapter(adapter);
-        list.setOnItemClickListener((p,v,i,id) -> { if (i < bookmarks.size()) openBookmark(bookmarks.get(i)); });
+        list.setOnItemClickListener((p,v,i,id) -> { if (i < bookmarks.size()) bookmarkActions(bookmarks.get(i)); });
         ui.root.addView(list, new LinearLayout.LayoutParams(Screen.FULL, 0, 1));
         ui.rule(ui.root);
         LinearLayout bottom = ui.column(); ui.pad(bottom, 18, 10);
@@ -278,6 +280,74 @@ public final class MainActivity extends Activity {
         more.setVisibility(next == null ? View.GONE : View.VISIBLE);
         if (bookmarks.isEmpty() && next == null) {
             status.setTextColor(ui.muted); ui.say(status, "No bookmarks yet.");
+        }
+    }
+
+    private void dismissBookmarkDialog() {
+        if (bookmarkDialog != null) {
+            bookmarkDialog.dismiss();
+            bookmarkDialog = null;
+        }
+    }
+
+    private void bookmarkActions(Linkwarden.Bookmark item) {
+        bookmarkDialog = new AlertDialog.Builder(this)
+                .setTitle(item.name())
+                .setMessage(item.url())
+                .setPositiveButton("Open", (dialog, which) -> openBookmark(item))
+                .setNeutralButton("Delete", (dialog, which) -> confirmDelete(item))
+                .setNegativeButton("Cancel", null)
+                .show();
+        bookmarkDialog.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(ui.error);
+    }
+
+    private void confirmDelete(Linkwarden.Bookmark item) {
+        AlertDialog confirm = new AlertDialog.Builder(this)
+                .setTitle("Delete bookmark?")
+                .setMessage("Remove “" + item.name() + "” from Linkwarden? This cannot be undone.")
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Delete", null)
+                .show();
+        bookmarkDialog = confirm;
+        Button delete = confirm.getButton(AlertDialog.BUTTON_POSITIVE);
+        delete.setTextColor(ui.error);
+        delete.setOnClickListener(v -> {
+            delete.setEnabled(false);
+            delete.setText("Deleting…");
+            confirm.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);
+            confirm.setCancelable(false);
+            var current = account;
+            run(() -> Linkwarden.delete(current, item.id()), deletedId -> {
+                confirm.dismiss();
+                bookmarkDeleted(deletedId);
+            }, e -> {
+                confirm.dismiss();
+                // Linkwarden also returns 401 for shared collections without delete permission.
+                status.setTextColor(ui.error);
+                ui.say(status, e instanceof Linkwarden.Failure ? explain(e)
+                        : "Deletion unconfirmed. Refresh your bookmarks before retrying.");
+            });
+        });
+    }
+
+    private void bookmarkDeleted(long id) {
+        seenChanges = ++changes;
+        bookmarks.removeIf(item -> item.id() == id);
+        ids.remove(id);
+        toast("Bookmark deleted");
+        // The server uses a bookmark ID as the cursor. It must still exist for the next page.
+        if (Objects.equals(next, id)) {
+            if (bookmarks.isEmpty()) {
+                library(null);
+                return;
+            }
+            next = bookmarks.get(bookmarks.size() - 1).id();
+        }
+        adapter.notifyDataSetChanged();
+        ui.say(status, "");
+        if (bookmarks.isEmpty() && next == null) {
+            status.setTextColor(ui.muted);
+            ui.say(status, "No bookmarks yet.");
         }
     }
 

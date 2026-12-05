@@ -1,6 +1,6 @@
 # Linkledge for Android
 
-A small Android client for a Linkwarden server. Sign in, browse bookmarks, and save a web address. Tap a bookmark to open its original URL in your browser.
+A small Android client for a Linkwarden server. Sign in, browse bookmarks, and save a web address. Tap a bookmark to open its original URL in your browser or delete it from the server.
 
 ## Install
 
@@ -9,7 +9,7 @@ A small Android client for a Linkwarden server. Sign in, browse bookmarks, and s
 ## Use
 
 1. Enter the address you use to reach Linkwarden, including a deployment subpath if applicable. Sign in with your Linkwarden username and password. If your server uses single sign-on, create an access token in **Settings → Access Tokens** in Linkwarden and choose **Use an access token** on the phone.
-2. Open **Bookmarks** to browse, or tap **Load more** for older links.
+2. Open **Bookmarks** to browse, or tap **Load more** for older links. Tap a bookmark and choose **Open** or **Delete**. Confirm deletion to remove it from Linkwarden.
 3. Tap **Save a link** to paste an address, or share a link from another Android app to **Linkledge**. Tap **Save link** to confirm. Linkwarden files it in **Unorganized**. A share opened while signed out waits for sign-in.
 
 The menu next to the app name contains **Refresh** and **Sign out**. Bookmarks are loaded from the server. Device storage holds an encrypted session protected by Android Keystore. The app uses HTTPS by default and supports certificate authorities installed by the device owner. An explicitly entered HTTP server requires confirmation at sign-in.
