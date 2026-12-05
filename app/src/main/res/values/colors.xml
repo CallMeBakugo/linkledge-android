@@ -1,0 +1,20 @@
+<resources>
+    <color name="icon_bg">#21614E</color>
+    <color name="paper">#FAFAF5</color>
+    <color name="ink">#19271F</color>
+    <color name="muted">#52645A</color>
+    <color name="line">#CBD4C9</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="accent">#225E4A</color>
+    <color name="on_accent">#FFFFFF</color>
+    <color name="error">#9E342A</color>
+    <bool name="light_bars">true</bool>
+    <style name="LinkledgeTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLightStatusBar">@bool/light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_bars</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+</resources>

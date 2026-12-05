@@ -1,0 +1,16 @@
+<resources>
+    <color name="paper">#141C17</color>
+    <color name="ink">#E5EFE4</color>
+    <color name="muted">#B1C2B5</color>
+    <color name="line">#3C4F42</color>
+    <color name="surface">#202C24</color>
+    <color name="accent">#A7D9B6</color>
+    <color name="on_accent">#123822</color>
+    <color name="error">#FFB4A8</color>
+    <bool name="light_bars">false</bool>
+    <style name="LinkledgeTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+</resources>
