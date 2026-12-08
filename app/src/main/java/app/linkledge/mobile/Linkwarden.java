@@ -38,8 +38,8 @@ final class Linkwarden {
         if (value.isEmpty()) throw new IllegalArgumentException("Enter your Linkwarden server address.");
         if (!value.contains("://")) value = "https://" + value;
         URI uri = webAddress(value);
-        if (uri == null || uri.getRawQuery() != null || uri.getRawFragment() != null)
-            throw new IllegalArgumentException("Enter the server address, including its path if needed.");
+        if (uri == null || !"https".equalsIgnoreCase(uri.getScheme()) || uri.getRawQuery() != null || uri.getRawFragment() != null)
+            throw new IllegalArgumentException("Enter the HTTPS server address, including its path if needed.");
         return uri.toASCIIString().replaceAll("/+$", "");
     }
 
@@ -123,7 +123,7 @@ final class Linkwarden {
 
     private static JSONObject request(String server, String token, String method, String path, JSONObject body)
             throws IOException, JSONException {
-        HttpURLConnection conn = (HttpURLConnection)new URL(server + "/api/v1/" + path).openConnection();
+        HttpURLConnection conn = (HttpURLConnection)new URL(serverAddress(server) + "/api/v1/" + path).openConnection();
         try {
             conn.setRequestMethod(method);
             conn.setInstanceFollowRedirects(false);

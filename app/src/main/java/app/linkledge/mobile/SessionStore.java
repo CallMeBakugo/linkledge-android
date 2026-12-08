@@ -26,7 +26,7 @@ final class SessionStore {
         cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(128, iv));
         byte[] decoded = cipher.doFinal(Base64.decode(cipherText, Base64.DEFAULT));
         JSONObject json = new JSONObject(new String(decoded, StandardCharsets.UTF_8));
-        return new Linkwarden.Account(json.getString("server"), json.getString("token"), json.getBoolean("session"));
+        return new Linkwarden.Account(Linkwarden.serverAddress(json.getString("server")), json.getString("token"), json.getBoolean("session"));
     }
 
     void write(Linkwarden.Account account) throws Exception {
