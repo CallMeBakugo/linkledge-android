@@ -12,7 +12,7 @@ A small Android client for a Linkwarden server. Sign in, browse bookmarks, and s
 2. Open **Bookmarks** to browse, or tap **Load more** for older links. Tap a bookmark and choose **Open** or **Delete**. Confirm deletion to remove it from Linkwarden.
 3. Tap **Save a link** to paste an address, or share a link from another Android app to **Linkledge**. Tap **Save link** to confirm. Linkwarden files it in **Unorganized**. A share opened while signed out waits for sign-in.
 
-The menu next to the app name contains **Refresh** and **Sign out**. Bookmarks are loaded from the server. Device storage holds an encrypted session protected by Android Keystore. The app uses HTTPS by default and supports certificate authorities installed by the device owner. An explicitly entered HTTP server requires confirmation at sign-in.
+The menu next to the app name contains **Refresh** and **Sign out**. Bookmarks are loaded from the server. Device storage holds an encrypted session protected by Android Keystore. Linkwarden connections require HTTPS and support certificate authorities installed by the device owner. Existing HTTP accounts require an HTTPS server address at sign-in.
 
 ## Build
 
