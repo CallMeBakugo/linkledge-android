@@ -49,7 +49,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle saved) {
         super.onCreate(saved);
-        ui = new Screen(this);
+        ui = new Screen(this, Palette.read(this), this::refreshTheme);
         store = new SessionStore(this);
         externalShare = Intent.ACTION_SEND.equals(getIntent().getAction());
         pendingSave = externalShare;
@@ -82,6 +82,7 @@ public final class MainActivity extends Activity {
 
     @Override public void onRestart() {
         super.onRestart();
+        refreshTheme();
         try {
             if (!Objects.equals(account, store.read())) {
                 bookmarks.clear(); ids.clear(); startAccountScreen();
@@ -107,13 +108,57 @@ public final class MainActivity extends Activity {
 
     private static String val(EditText field) { return field == null ? "" : field.getText().toString(); }
 
+    // Redraw locally without restarting requests, discarding form input, or reloading bookmarks.
+    private void refreshTheme() {
+        Palette palette = Palette.read(this);
+        if (palette == ui.palette) return;
+        String message = status.getText().toString();
+        boolean muted = status.getCurrentTextColor() == ui.muted;
+        ui = new Screen(this, palette, this::refreshTheme);
+        if (page == Page.LIST) {
+            int first = list.getFirstVisiblePosition();
+            int top = list.getChildCount() == 0 ? 0 : list.getChildAt(0).getTop();
+            Button oldMore = more;
+            ui.start();
+            drawLibrary();
+            more.setText(oldMore.getText());
+            more.setEnabled(oldMore.isEnabled());
+            more.setVisibility(oldMore.getVisibility());
+            list.setSelectionFromTop(first, top);
+        } else {
+            String title = submit.getText().toString();
+            ui.start();
+            if (page == Page.LOGIN) {
+                server = val(serverField);
+                if (!tokenLogin) username = val(usernameField);
+                EditText secret = secretField, code = codeField;
+                drawLogin();
+                secretField.setText(secret.getText());
+                codeField.setText(code.getText());
+                ((View)codeField.getTag()).setVisibility(((View)code.getTag()).getVisibility());
+            } else {
+                draft = val(linkField);
+                drawSave();
+            }
+            setSending(sending, title);
+        }
+        if (muted) status.setTextColor(ui.muted);
+        ui.say(status, message);
+    }
+
     private void hideKeyboard() {
         View focus = getCurrentFocus();
         if (focus != null) ((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(focus.getWindowToken(), 0);
     }
 
     private void loginScreen(String message) {
-        begin(Page.LOGIN); ui.top(null);
+        begin(Page.LOGIN);
+        drawLogin();
+        ui.say(status, message);
+    }
+
+    private void drawLogin() {
+        ui.top(null);
         LinearLayout form = ui.form("Sign in");
         serverField = ui.field(form, "Linkwarden server", "https://links.example.com", ADDRESS, server);
         if (!tokenLogin) {
@@ -132,7 +177,6 @@ public final class MainActivity extends Activity {
         codeBox.setVisibility(View.GONE);
         codeField.setTag(codeBox);
         status = ui.status(form);
-        ui.say(status, message);
         submit = ui.button("Sign in", true);
         form.addView(submit, Screen.FULL, Screen.WRAP);
         submit.setOnClickListener(v -> checkLogin());
@@ -213,6 +257,12 @@ public final class MainActivity extends Activity {
 
     private void library(Linkwarden.Page firstPage) {
         begin(Page.LIST); seenChanges = changes;
+        bookmarks.clear(); ids.clear(); cursors.clear(); next = null; initialLoadFailed = false;
+        drawLibrary();
+        if (firstPage == null) load(null); else showPage(firstPage, null);
+    }
+
+    private void drawLibrary() {
         LinearLayout bar = ui.top(this::menu);
         menuAnchor = bar.getChildAt(bar.getChildCount()-1);
         LinearLayout header = ui.column(); ui.pad(header, 22, 20);
@@ -237,7 +287,6 @@ public final class MainActivity extends Activity {
                 return item;
             }
         };
-        bookmarks.clear(); ids.clear(); cursors.clear(); next = null; initialLoadFailed = false;
         list.setAdapter(adapter);
         list.setOnItemClickListener((p,v,i,id) -> { if (i < bookmarks.size()) bookmarkActions(bookmarks.get(i)); });
         ui.root.addView(list, new LinearLayout.LayoutParams(Screen.FULL, 0, 1));
@@ -246,7 +295,6 @@ public final class MainActivity extends Activity {
         Button add = ui.button("Save a link", true); bottom.addView(add, Screen.FULL, Screen.WRAP);
         add.setOnClickListener(v -> { pendingSave = true; draft = ""; saveScreen(); });
         ui.root.addView(bottom);
-        if (firstPage == null) load(null); else showPage(firstPage, null);
     }
 
     private void menu() {
@@ -358,7 +406,12 @@ public final class MainActivity extends Activity {
     }
 
     private void saveScreen() {
-        begin(Page.SAVE); ui.top(null);
+        begin(Page.SAVE);
+        drawSave();
+    }
+
+    private void drawSave() {
+        ui.top(null);
         LinearLayout form = ui.form("Save a link");
         linkField = ui.field(form, "Web address", "https://", ADDRESS, draft);
         status = ui.status(form);

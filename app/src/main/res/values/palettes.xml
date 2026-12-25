@@ -1,0 +1,81 @@
+<resources>
+    <attr name="paper" format="color"/>
+    <attr name="ink" format="color"/>
+    <attr name="muted" format="color"/>
+    <attr name="line" format="color"/>
+    <attr name="surface" format="color"/>
+    <attr name="accent" format="color"/>
+    <attr name="onAccent" format="color"/>
+    <attr name="error" format="color"/>
+    <attr name="ripple" format="color"/>
+    <attr name="iconBackground" format="color"/>
+    <attr name="iconMark" format="color"/>
+
+    <!-- The system launcher uses the default palette before preferences are available. -->
+    <color name="hackerman_icon_bg">#06060c</color>
+    <color name="hackerman_accent">#82FB9C</color>
+    <style name="Hackerman" parent="DarkPalette">
+        <item name="paper">#0B0C16</item>
+        <item name="ink">#ddf7ff</item>
+        <item name="muted">#b5c5db</item>
+        <item name="line">#2d3450</item>
+        <item name="surface">#151828</item>
+        <item name="accent">@color/hackerman_accent</item>
+        <item name="onAccent">?attr/paper</item>
+        <!-- Hackerman's red is intentionally green. -->
+        <item name="error">#50f872</item>
+        <item name="ripple">#1f253a</item>
+        <item name="iconBackground">@color/hackerman_icon_bg</item>
+        <item name="iconMark">?attr/accent</item>
+    </style>
+
+    <!-- LinkledgeTheme and its original colors follow the system day/night setting. -->
+    <style name="Green" parent="LinkledgeTheme">
+        <item name="paper">@color/paper</item>
+        <item name="ink">@color/ink</item>
+        <item name="muted">@color/muted</item>
+        <item name="line">@color/line</item>
+        <item name="surface">@color/surface</item>
+        <item name="accent">@color/accent</item>
+        <item name="onAccent">@color/on_accent</item>
+        <item name="error">@color/error</item>
+        <item name="ripple">#327F9F89</item>
+        <item name="iconBackground">@color/icon_bg</item>
+        <item name="iconMark">#E7F7DB</item>
+    </style>
+
+    <style name="Catppuccin" parent="DarkPalette">
+        <item name="paper">#1e1e2e</item>
+        <item name="ink">#cdd6f4</item>
+        <item name="muted">#bac2de</item>
+        <item name="line">#585b70</item>
+        <item name="surface">#313244</item>
+        <item name="accent">#89b4fa</item>
+        <item name="onAccent">?attr/paper</item>
+        <item name="error">#f38ba8</item>
+        <item name="ripple">#45475a</item>
+        <item name="iconBackground">#101019</item>
+        <item name="iconMark">#cba6f7</item>
+    </style>
+
+    <style name="DarkPalette" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">?attr/paper</item>
+        <item name="android:colorBackground">?attr/paper</item>
+        <item name="android:colorBackgroundFloating">?attr/surface</item>
+        <item name="android:colorAccent">?attr/accent</item>
+        <item name="android:textColorPrimary">?attr/ink</item>
+        <item name="android:textColorSecondary">?attr/muted</item>
+        <item name="android:textColorHighlight">?attr/ripple</item>
+        <item name="android:colorControlHighlight">?attr/ripple</item>
+        <item name="android:alertDialogTheme">@style/PaletteDialog</item>
+    </style>
+
+    <style name="PaletteDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorBackgroundFloating">?attr/surface</item>
+        <item name="android:colorAccent">?attr/accent</item>
+        <item name="android:textColorPrimary">?attr/ink</item>
+        <item name="android:textColorSecondary">?attr/muted</item>
+        <item name="android:colorControlHighlight">?attr/ripple</item>
+    </style>
+</resources>

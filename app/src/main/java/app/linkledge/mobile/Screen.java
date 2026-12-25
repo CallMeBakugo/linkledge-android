@@ -3,28 +3,40 @@ package app.linkledge.mobile;
 import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
-import android.text.InputType;
 import android.text.TextUtils;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.inputmethod.EditorInfo;
 import android.widget.*;
 
 final class Screen {
     final Activity a;
+    final Palette palette;
+    private final Runnable refresh;
     LinearLayout root;
     final int ink, muted, accent, paper, line, surface, onAccent, error;
     static final int FULL = -1, WRAP = -2;
-    Screen(Activity a) {
+    Screen(Activity a, Palette palette, Runnable refresh) {
         this.a = a;
-        ink = a.getColor(R.color.ink); muted = a.getColor(R.color.muted);
-        accent = a.getColor(R.color.accent); paper = a.getColor(R.color.paper);
-        surface = a.getColor(R.color.surface); line = a.getColor(R.color.line);
-        onAccent = a.getColor(R.color.on_accent); error = a.getColor(R.color.error);
+        this.palette = palette;
+        this.refresh = refresh;
+        palette.apply(a);
+        ink = color(R.attr.ink); muted = color(R.attr.muted);
+        accent = color(R.attr.accent); paper = color(R.attr.paper);
+        surface = color(R.attr.surface); line = color(R.attr.line);
+        onAccent = color(R.attr.onAccent); error = color(R.attr.error);
+        a.getWindow().setBackgroundDrawable(new ColorDrawable(paper));
+    }
+    private int color(int attr) {
+        TypedValue value = new TypedValue();
+        if (!a.getTheme().resolveAttribute(attr, value, true))
+            throw new IllegalStateException("Missing palette color " + attr);
+        return value.data;
     }
     int dp(int n) { return Math.round(n * a.getResources().getDisplayMetrics().density); }
     LinearLayout column() {
@@ -49,6 +61,7 @@ final class Screen {
         });
         a.getWindow().setDecorFitsSystemWindows(false);
         a.setContentView(root);
+        palette.applyBars(a);
         root.requestApplyInsets();
     }
     LinearLayout top(Runnable menuAction) {
@@ -56,12 +69,16 @@ final class Screen {
         pad(bar, 16, 4);
         ImageView icon = new ImageView(a);
         icon.setImageResource(R.drawable.ribbon);
-        icon.setBackground(shape(a.getColor(R.color.icon_bg), 8, false));
+        icon.setImageTintList(ColorStateList.valueOf(color(R.attr.iconMark)));
+        icon.setBackground(shape(color(R.attr.iconBackground), 8, false));
         bar.addView(icon, dp(31), dp(31));
         TextView brand = text("Linkledge", 18, ink);
         brand.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         pad(brand, 10, 0);
         bar.addView(brand, new LinearLayout.LayoutParams(0, WRAP, 1));
+        Button theme = button("Theme", false);
+        theme.setOnClickListener(v -> palette.choose(a, refresh));
+        bar.addView(theme);
         if (menuAction != null) {
             Button menu = button("⋮", false);
             menu.setTextSize(24);
@@ -123,7 +140,7 @@ final class Screen {
         b.setMinimumHeight(dp(48)); b.setMinHeight(dp(48));
         b.setStateListAnimator(null);
         pad(b, 14, 4);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x327F9F89),
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(color(R.attr.ripple)),
                 shape(primary ? accent : paper, 12, false), null));
         return b;
     }
